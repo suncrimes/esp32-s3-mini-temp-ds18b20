@@ -1,0 +1,30 @@
+name: Bygg
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Installera PlatformIO
+        run: pip install platformio
+      - name: Bygg firmware
+        run: pio run
+      - name: Testa logiken på datorn
+        run: |
+          g++ -std=gnu++17 -Wall -Wextra -I.pio/libdeps/s3zero/ArduinoJson/src \
+            src/config.cpp src/logic.cpp test/host/test.cpp -o run-tests
+          ./run-tests
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: |
+            .pio/build/s3zero/bootloader.bin
+            .pio/build/s3zero/partitions.bin
+            .pio/build/s3zero/firmware.bin

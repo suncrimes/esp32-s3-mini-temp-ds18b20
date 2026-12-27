@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tempgivare</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef1f0;--card:#fff;--ink:#17211f;--dim:#5a6a66;--line:#d3dbd8;--accent:#0b6b5b;--on:#fff;--bad:#b3261e;--good:#1b7a3d}
+@media(prefers-color-scheme:dark){:root{--bg:#101615;--card:#1a2321;--ink:#e8efed;--dim:#9db0ab;--line:#33413d;--accent:#5fd0b8;--on:#06201b;--bad:#ff9d94;--good:#7fdb9c}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:auto;padding:20px 16px 110px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px}
+h1{font-size:22px;margin:0;overflow-wrap:anywhere}
+header p{margin:2px 0 0;color:var(--dim);font-size:14px}
+#temps{font-size:34px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;line-height:1.1}
+#temps small{display:block;font-size:14px;font-weight:400;color:var(--dim);white-space:normal}
+section{background:var(--card);border-radius:12px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 12px}
+label{display:block;font-size:14px;color:var(--dim);margin:14px 0 4px}
+h2+label,h2+.row,h2+.nets{margin-top:0}
+input,select,textarea{width:100%;min-height:44px;padding:9px 11px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+textarea{font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;min-height:84px;resize:vertical}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}.row>.s{flex:0 0 104px}
+.check{display:flex;align-items:center;gap:10px;margin:14px 0 0;color:var(--ink);font-size:16px;min-height:32px}
+.check input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--accent)}
+.hint{font-size:14px;color:var(--dim);margin:6px 0 0}
+button{font:inherit;font-weight:600;min-height:48px;padding:10px 16px;border-radius:10px;border:0;background:var(--accent);color:var(--on);cursor:pointer}
+button.alt{background:none;color:var(--accent);border:1px solid var(--line);min-height:40px;padding:6px 12px;font-weight:500;font-size:15px}
+button:disabled{opacity:.55}
+.nets{border:1px solid var(--line);border-radius:8px;max-height:232px;overflow:auto;margin-bottom:10px}
+.nets button{display:flex;justify-content:space-between;gap:12px;width:100%;background:none;color:inherit;font-weight:400;border-radius:0;border-bottom:1px solid var(--line);min-height:46px;text-align:left}
+.nets button:last-child{border:0}
+.nets button[aria-pressed=true]{background:var(--bg);font-weight:600}
+.nets span:last-child{color:var(--dim);font-weight:400;font-size:14px;white-space:nowrap}
+.nets p{margin:0;padding:12px;color:var(--dim)}
+.pem{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.pem .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.pem b{font-weight:600}.pem .ok{color:var(--good);font-size:14px}
+.pem .btns{display:flex;gap:8px}
+details{background:var(--card);border-radius:12px;padding:0 16px;margin-bottom:14px}
+summary{padding:14px 0;font-weight:600;font-size:17px;cursor:pointer}
+details>div{padding-bottom:16px}
+footer{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+footer>div{max-width:528px;margin:auto}
+footer .row{margin-top:0}
+#go{width:100%}
+#msg{margin:0 0 10px}#msg.bad{color:var(--bad)}#msg.good{color:var(--good)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1 id="title">Tempgivare</h1><p id="sub"></p></div>
+  <div id="temps">–</div>
+</header>
+<form id="f" autocomplete="off" novalidate>
+<section>
+  <h2>Wifi</h2>
+  <div class="nets" id="nets"><p>Söker nätverk…</p></div>
+  <button type="button" class="alt" id="rescan">Sök igen</button>
+  <label for="wifi_ssid">Nätverk (2,4 GHz)</label>
+  <input id="wifi_ssid" maxlength="32" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <label for="wifi_pass">Lösenord</label>
+  <input id="wifi_pass" type="password" maxlength="63" autocomplete="off">
+</section>
+<section>
+  <h2>MQTT-broker</h2>
+  <div class="row">
+    <div><label for="host" style="margin-top:0">Adress</label><input id="host" placeholder="192.168.1.10" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url"></div>
+    <div class="s"><label for="port" style="margin-top:0">Port</label><input id="port" type="number" inputmode="numeric" min="1" max="65535"></div>
+  </div>
+  <label for="user">Användarnamn</label>
+  <input id="user" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
+  <label for="pass">Lösenord</label>
+  <input id="pass" type="password" autocomplete="off">
+  <label for="tls">Kryptering</label>
+  <select id="tls">
+    <option value="none">Ingen</option>
+    <option value="ca">TLS, eget CA-certifikat</option>
+    <option value="public">TLS, publik CA (Let's Encrypt m.fl.)</option>
+  </select>
+  <p class="hint" id="plainHint">Lösenord och mätvärden skickas i klartext på ditt nätverk.</p>
+  <div id="tlsBox" hidden>
+    <div class="pem" data-pem="ca" id="caBox"><div class="top"><b>CA-certifikat</b></div></div>
+    <div class="pem" data-pem="cert"><div class="top"><b>Klientcertifikat</b></div></div>
+    <div class="pem" data-pem="key"><div class="top"><b>Privat nyckel</b></div></div>
+    <p class="hint">Klientcertifikat och nyckel behövs bara om brokern kräver det. Går det inte att välja fil här? Klistra in texten, eller öppna http://192.168.4.1 i Safari eller Chrome.</p>
+    <label class="check"><input type="checkbox" id="skip_name">Hoppa över kontroll av servernamn</label>
+    <p class="hint">Behövs om du anger en IP-adress som inte står i serverns certifikat.</p>
+  </div>
+</section>
+<section>
+  <h2>Mätning</h2>
+  <label for="name">Givarens namn</label>
+  <input id="name" maxlength="60">
+  <div class="row">
+    <div><label for="interval">Mät var (min)</label><input id="interval" type="number" inputmode="numeric" min="1" max="1440"></div>
+    <div><label for="max_silent">Skicka minst var (min)</label><input id="max_silent" type="number" inputmode="numeric" min="1" max="1440"></div>
+  </div>
+  <label for="delta">Skicka direkt om det ändrats så här många grader</label>
+  <input id="delta" type="text" inputmode="decimal">
+  <p class="hint">Wifi startas bara när något ska skickas. Längre intervall och större gräns ger längre batteritid. 0 skickar varje mätning.</p>
+</section>
+<details>
+  <summary>Avancerat</summary>
+  <div>
+    <label for="topic" style="margin-top:0">Topic</label>
+    <input id="topic" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <p class="hint">Värdena skickas som JSON till <span id="stateTopic"></span></p>
+    <label for="client_id">Klient-ID</label>
+    <input id="client_id" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <label class="check"><input type="checkbox" id="ha">Lägg till automatiskt i Home Assistant</label>
+    <div id="haBox"><label for="ha_prefix">Discovery-prefix</label><input id="ha_prefix" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+    <label for="ip">Fast IP-adress (tomt = automatisk)</label>
+    <input id="ip" inputmode="url" autocapitalize="off" placeholder="192.168.1.50">
+    <div id="ipBox" hidden>
+      <div class="row">
+        <div><label for="mask">Nätmask</label><input id="mask" inputmode="url" autocapitalize="off"></div>
+        <div><label for="gateway">Gateway</label><input id="gateway" inputmode="url" autocapitalize="off"></div>
+      </div>
+      <label for="dns">DNS (tomt = gateway)</label><input id="dns" inputmode="url" autocapitalize="off">
+    </div>
+    <label for="setup_pass">Nytt lösenord till setup-nätet</label>
+    <input id="setup_pass" type="text" minlength="8" maxlength="63" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <p class="hint" id="setupHint"></p>
+  </div>
+</details>
+</form>
+</main>
+<footer><div>
+  <p id="msg" role="status" hidden></p>
+  <button type="submit" form="f" id="go" disabled>Testa och spara</button>
+  <div class="row" id="failed" hidden><button type="button" class="alt" id="anyway">Spara ändå</button><button type="submit" form="f">Testa igen</button></div>
+</div></footer>
+<script>
+const $=id=>document.getElementById(id);
+const TEXT=['name','wifi_ssid','host','user','client_id','topic','ha_prefix','ip','mask','gateway','dns'];
+const NUM=['port','interval','max_silent'];
+const SECRET={wifi_pass:'has_wifi_pass',pass:'has_pass'};
+let cfg={}, busy=false, done=false, pem={};
+
+async function api(path,body){
+  const c=new AbortController(), t=setTimeout(()=>c.abort(),8000);
+  try{
+    const r=await fetch('/api/'+path,{signal:c.signal,...(body!==undefined&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})});
+    const j=await r.json();
+    if(!r.ok) throw Object.assign(new Error(j.error||'Fel '+r.status),{api:true});
+    return j;
+  }finally{clearTimeout(t)}
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function say(text,cls){$('msg').textContent=text;$('msg').className=cls||'';$('msg').hidden=!text}
+
+function sync(){
+  const tls=$('tls').value;
+  $('tlsBox').hidden=tls==='none'; $('plainHint').hidden=tls!=='none';
+  $('caBox').hidden=tls!=='ca';
+  $('haBox').hidden=!$('ha').checked;
+  $('ipBox').hidden=!$('ip').value.trim();
+  $('stateTopic').textContent=$('topic').value.trim()+'/state';
+}
+
+// Certifikatfält: undefined = rör inte det sparade, '' = ta bort, text = nytt
+document.querySelectorAll('[data-pem]').forEach(box=>{
+  const k=box.dataset.pem, state=document.createElement('span'), btns=document.createElement('div');
+  state.className='ok'; btns.className='btns';
+  const file=Object.assign(document.createElement('input'),{type:'file',hidden:true});
+  const pick=Object.assign(document.createElement('button'),{type:'button',className:'alt',textContent:'Välj fil'});
+  const del=Object.assign(document.createElement('button'),{type:'button',className:'alt',textContent:'Ta bort'});
+  const area=Object.assign(document.createElement('textarea'),{placeholder:'eller klistra in -----BEGIN …',spellcheck:false});
+  area.setAttribute('aria-label',box.querySelector('b').textContent);
+  const show=()=>{const saved=cfg['has_'+k]&&pem[k]===undefined;state.textContent=saved?'Sparat':'';state.hidden=!saved;area.hidden=saved;del.hidden=!saved&&!pem[k]};
+  pick.onclick=()=>file.click();
+  file.onchange=async()=>{const f=file.files[0];if(!f)return;
+    if(f.size>8192){say('Filen är för stor för att vara ett certifikat.','bad');return}
+    pem[k]=await f.text();area.value=pem[k];file.value='';show()};
+  area.oninput=()=>{pem[k]=area.value;del.hidden=!area.value};
+  del.onclick=()=>{pem[k]='';area.value='';show()};
+  btns.append(pick,del); box.querySelector('.top').append(state,btns); box.append(area,file); box.show=show;
+});
+
+function fill(){
+  TEXT.concat(NUM).forEach(k=>$(k).value=cfg[k]??'');
+  $('delta').value=String(cfg.delta).replace('.',',');
+  $('tls').value=cfg.tls; $('skip_name').checked=cfg.skip_name; $('ha').checked=cfg.ha;
+  for(const k in SECRET){$(k).value='';$(k).placeholder=cfg[SECRET[k]]?'Sparat – lämna tomt för att behålla':''}
+  $('mask').value=cfg.mask||'255.255.255.0';
+  $('title').textContent=cfg.name; $('sub').textContent='ID '+cfg.id; document.title=cfg.name;
+  $('setupHint').textContent=cfg.default_setup_pass?'Nu används standardlösenordet. Byt gärna, det står i den öppna koden.':'Lämna tomt för att behålla ditt nuvarande.';
+  pem={}; document.querySelectorAll('[data-pem]').forEach(b=>b.show());
+  sync();
+}
+
+function collect(){
+  const o={};
+  TEXT.forEach(k=>o[k]=$(k).value.trim());
+  o.wifi_ssid=$('wifi_ssid').value;
+  NUM.forEach(k=>o[k]=/^\d+$/.test($(k).value)?+$(k).value:0);
+  const d=$('delta').value.trim().replace(',','.'); o.delta=d===''||isNaN(d)?-1:+d;
+  o.tls=$('tls').value; o.skip_name=$('skip_name').checked; o.ha=$('ha').checked;
+  if($('setup_pass').value) o.setup_pass=$('setup_pass').value;
+  // Tomt lösenordsfält behåller det sparade, utom när nätet eller användaren bytts.
+  if($('wifi_pass').value||o.wifi_ssid!==cfg.wifi_ssid) o.wifi_pass=$('wifi_pass').value;
+  if($('pass').value||o.user!==cfg.user) o.pass=$('pass').value;
+  for(const k in pem) if(pem[k]!==undefined) o[k]=pem[k];
+  return o;
+}
+
+async function scan(){
+  const box=$('nets'); box.innerHTML='<p>Söker nätverk…</p>'; $('rescan').disabled=true;
+  for(let i=0;i<20;i++){
+    try{
+      const r=await api('scan');
+      if(r.done){
+        box.textContent='';
+        if(!r.networks.length) box.innerHTML='<p>Hittade inga nätverk. Skriv namnet själv nedan.</p>';
+        r.networks.forEach(n=>{
+          const b=document.createElement('button'),a=document.createElement('span'),s=document.createElement('span');
+          b.type='button'; a.textContent=n.ssid; a.style.overflowWrap='anywhere';
+          s.textContent=(n.open?'öppet, ':'')+(n.rssi>-60?'stark':n.rssi>-75?'okej':'svag');
+          b.append(a,s); b.onclick=()=>{$('wifi_ssid').value=n.ssid;mark();if(!n.open)$('wifi_pass').focus()}; b.dataset.ssid=n.ssid;
+          box.append(b);
+        });
+        mark(); break;
+      }
+    }catch(e){}
+    await sleep(1000);
+  }
+  if(box.textContent==='Söker nätverk…') box.innerHTML='<p>Sökningen gav inget svar. Skriv namnet själv nedan.</p>';
+  $('rescan').disabled=false;
+}
+function mark(){document.querySelectorAll('.nets button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ssid===$('wifi_ssid').value))}
+
+function showTemps(t){
+  const el=$('temps'), f=v=>v===null?'–':v.toFixed(1).replace('.',',')+' °C';
+  if(!t.length){el.innerHTML='<small>Ingen givare hittad.<br>Kontrollera kopplingen.</small>';return}
+  el.textContent=f(t[0]);
+  if(t.length>1){const s=document.createElement('small');s.textContent=t.slice(1).map((v,i)=>'Givare '+(i+2)+': '+f(v)).join(', ');el.append(s)}
+}
+
+function idle(){busy=false;$('go').disabled=false}
+async function follow(){
+  let lost=0;
+  for(;;){
+    await sleep(1000);
+    let s; try{s=await api('status');lost=0}catch(e){
+      // Setup-nätet kan byta kanal när givaren ansluter till ditt wifi.
+      if(++lost>2) say('Tappade kontakten med givaren. Anslut till setup-nätet igen, testet fortsätter.');
+      continue;
+    }
+    if(s.test==='wifi') say('Ansluter till wifi…');
+    else if(s.test==='mqtt') say('Wifi fungerar. Ansluter till brokern…');
+    else if(s.test==='ok') return finished('Allt fungerar. Ett första värde är skickat och inställningarna är sparade.');
+    else if(s.test==='failed'){say(s.error,'bad');idle();$('go').hidden=true;$('failed').hidden=false;return}
+    else{say('Givaren har startat om. Ladda om sidan och försök igen.','bad');idle();return}
+  }
+}
+function finished(text){done=true;idle();say(text,'good');$('failed').hidden=true;$('go').hidden=false;$('go').textContent='Starta givaren'}
+
+$('f').onsubmit=async e=>{
+  e.preventDefault(); if(busy) return; busy=true; $('go').disabled=true;
+  if(done){
+    try{await api('start',{})}catch(x){if(x.api){say(x.message,'bad');return idle()}}
+    say('Klart. Givaren mäter nu själv och setup-nätet stängs. Tryck på BOOT för att ändra något.','good');$('go').hidden=true;return;
+  }
+  $('failed').hidden=true;$('go').hidden=false;say('Kontrollerar…');
+  try{await api('test',collect())}catch(x){
+    if(x.api){say(x.message,'bad');return idle()}
+  }
+  follow();
+};
+$('anyway').onclick=async()=>{try{await api('save',{});finished('Inställningarna är sparade utan godkänt test.')}catch(x){say(x.message,'bad')}};
+$('f').oninput=e=>{
+  if(done){done=false;$('go').textContent='Testa och spara';say('')}
+  if(e.target.id==='wifi_ssid') mark();
+  sync();
+};
+$('tls').onchange=()=>{const p=$('port');if(['1883','8883',''].includes(p.value))p.value=$('tls').value==='none'?1883:8883;sync()};
+$('rescan').onclick=scan;
+
+(async()=>{
+  for(;;){try{cfg=await api('config');break}catch(e){say('Väntar på givaren…');await sleep(1500)}}
+  say('');fill();idle();scan();
+  for(;;){if(!busy&&!done&&!document.hidden){try{const s=await api('status');if(!busy)showTemps(s.temps)}catch(e){}}await sleep(3000)}
+})();
+</script>
+</body>
+</html>
