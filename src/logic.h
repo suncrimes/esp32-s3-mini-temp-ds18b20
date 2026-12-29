@@ -21,4 +21,6 @@ bool shouldSend(const std::vector<float>& now, const float* last, float delta, u
 uint32_t backoffCycles(uint32_t failures, uint32_t intervalMin);
 
 Message stateMessage(const Config& c, const std::vector<float>& temps, int rssi);
+// Allt som skickas vid en mätning: en topic per värde med bara siffran, och JSON-meddelandet.
+std::vector<Message> valueMessages(const Config& c, const std::vector<float>& temps, int rssi);
 std::vector<Message> discoveryMessages(const Config& c, size_t sensorCount);

@@ -109,7 +109,7 @@ footer .row{margin-top:0}
   <div>
     <label for="topic" style="margin-top:0">Topic</label>
     <input id="topic" autocapitalize="off" autocorrect="off" spellcheck="false">
-    <p class="hint">Värdena skickas som JSON till <span id="stateTopic"></span></p>
+    <p class="hint">Temperaturen skickas som ren siffra till <span id="valueTopic"></span> och som JSON till <span id="stateTopic"></span></p>
     <label for="client_id">Klient-ID</label>
     <input id="client_id" autocapitalize="off" autocorrect="off" spellcheck="false">
     <label class="check"><input type="checkbox" id="ha">Lägg till automatiskt i Home Assistant</label>
@@ -160,6 +160,7 @@ function sync(){
   $('caBox').hidden=tls!=='ca';
   $('haBox').hidden=!$('ha').checked;
   $('ipBox').hidden=!$('ip').value.trim();
+  $('valueTopic').textContent=$('topic').value.trim()+'/temperature';
   $('stateTopic').textContent=$('topic').value.trim()+'/state';
 }
 

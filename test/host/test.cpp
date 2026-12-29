@@ -98,6 +98,13 @@ int main() {
   CHECK(m.topic == "tempgivare/a1b2c3/state");
   CHECK(m.payload == "{\"temperature\":21.44,\"temperature_2\":null,\"rssi\":-61}");
   CHECK(stateMessage(good(), {-0.5f}, -61).payload == "{\"temperature\":-0.5,\"rssi\":-61}");
+  auto vals = valueMessages(good(), {21.4375f, NAN, -5.0f}, -61);
+  CHECK(vals.size() == 5);
+  CHECK(vals[0].topic == "tempgivare/a1b2c3/temperature" && vals[0].payload == "21.44");
+  CHECK(vals[1].topic == "tempgivare/a1b2c3/temperature_2" && vals[1].payload.empty());
+  CHECK(vals[2].topic == "tempgivare/a1b2c3/temperature_3" && vals[2].payload == "-5.00");
+  CHECK(vals[3].topic == "tempgivare/a1b2c3/rssi" && vals[3].payload == "-61");
+  CHECK(vals[4].topic == "tempgivare/a1b2c3/state");
   auto disc = discoveryMessages(good(), 2);
   CHECK(disc.size() == 3);
   CHECK(disc[1].topic == "homeassistant/sensor/tempgivare_a1b2c3/temperature_2/config");

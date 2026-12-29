@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <math.h>
+#include <stdio.h>
 
 static bool has(const std::vector<std::string>& v, const std::string& s) {
   return std::find(v.begin(), v.end(), s) != v.end();
@@ -46,6 +47,18 @@ Message stateMessage(const Config& c, const std::vector<float>& temps, int rssi)
   Message m{c.topic + "/state", ""};
   serializeJson(d, m.payload);
   return m;
+}
+
+std::vector<Message> valueMessages(const Config& c, const std::vector<float>& temps, int rssi) {
+  std::vector<Message> out;
+  for (size_t i = 0; i < temps.size(); i++) {
+    char s[16] = "";  // tomt meddelande tar bort det sparade värdet ur brokern när givaren inte svarar
+    if (!isnan(temps[i])) snprintf(s, sizeof s, "%.2f", temps[i]);
+    out.push_back({c.topic + "/" + stateKey(i), s});
+  }
+  out.push_back({c.topic + "/rssi", std::to_string(rssi)});
+  out.push_back(stateMessage(c, temps, rssi));
+  return out;
 }
 
 std::vector<Message> discoveryMessages(const Config& c, size_t sensorCount) {

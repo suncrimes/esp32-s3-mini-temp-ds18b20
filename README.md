@@ -49,14 +49,24 @@ Setup-läget stängs av sig självt efter tio minuter utan aktivitet.
 
 ## MQTT
 
-Allt skickas med QoS 1 och retain. Värdena hamnar i `tempgivare/<id>/state`:
+Allt skickas med QoS 1 och retain. Varje värde finns i en egen topic, med bara siffran i:
+
+| Topic | Payload |
+|---|---|
+| `tempgivare/<id>/temperature` | `21.44` (°C) |
+| `tempgivare/<id>/rssi` | `-61` (dBm) |
+
+Samma värden finns samlade som JSON i `tempgivare/<id>/state`, som Home Assistant använder:
 
 ```json
 {"temperature": 21.44, "rssi": -61}
 ```
 
-Fler givare heter `temperature_2`, `temperature_3` och så vidare. En givare som inte svarar blir
-`null`. Byter du en trasig givare tar den nya över platsen nästa gång du öppnar setup-läget.
+Början, `tempgivare/<id>`, byts under **Avancerat**.
+
+Fler givare heter `temperature_2`, `temperature_3` och så vidare. När en givare inte svarar skickas
+ett tomt meddelande till dess topic, så att brokern inte sparar ett gammalt värde, och i JSON blir
+den `null`. Byter du en trasig givare tar den nya över platsen nästa gång du öppnar setup-läget.
 
 Home Assistant hittar givaren själv via MQTT discovery. Den blir "otillgänglig" när två
 sändningsperioder i rad har uteblivit.

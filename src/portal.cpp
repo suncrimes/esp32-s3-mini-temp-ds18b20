@@ -107,7 +107,7 @@ static void testTask(void*) {
   if (ok) {
     testState = Test::Mqtt;
     std::vector<Message> msgs = discoveryMessages(candidate, candidate.sensors.size());
-    msgs.push_back(stateMessage(candidate, temps, WiFi.RSSI()));
+    for (auto& m : valueMessages(candidate, temps, WiFi.RSSI())) msgs.push_back(m);
     ok = mqttSend(candidate, msgs, 15000, &never, taskError);
   }
   WiFi.disconnect();  // setup-nätet är kvar

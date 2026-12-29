@@ -75,7 +75,7 @@ static bool sendNow(const Config& cfg, const std::vector<float>& temps) {
   if (ok) {
     std::vector<Message> msgs;
     if (rtc.announced != temps.size() + 1) msgs = discoveryMessages(cfg, temps.size());
-    msgs.push_back(stateMessage(cfg, temps, WiFi.RSSI()));
+    for (auto& m : valueMessages(cfg, temps, WiFi.RSSI())) msgs.push_back(m);
     ok = mqttSend(cfg, msgs, 12000, &buttonPressed, err);
   }
   if (ok) {
